@@ -182,11 +182,10 @@ def llama_new_forward_filtered_keys(
     apply_s = self.s_start_layer <= self.layer_idx <= self.s_end_layer
 
     if apply_v or apply_s:
-        # Both branches select heads from the same unfiltered attention logits.
-        # Selection uses only batch 0 / the last query; other rows are unused.
+
         selection_weights = attn_weights[0:1, :, -1:, :]
         if attention_mask is not None:
-            # Preserve broadcasting (including singleton batch/head/query axes).
+
             selection_mask = attention_mask.expand_as(attn_weights)[0:1, :, -1:, :]
             selection_weights = selection_weights + selection_mask
             selection_weights = torch.max(
